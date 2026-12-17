@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mutual Funds · Wealthly</title>
+<meta name="description" content="Top 100 Indian mutual funds by performance, 10-year year-by-year returns and a large vs mid vs small cap comparison.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/funds.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Mutual Funds</h1>
+      <div class="sub" id="fundsSub">Indian mutual funds · NAVs from AMFI</div>
+    </div>
+    <div class="row">
+      <span class="pill" id="planPill" title="Change in Settings → Mutual funds">Direct plans · Growth</span>
+      <button class="btn" id="refreshBtn" title="Download the latest NAVs from AMFI and recompute">↻ Update NAVs</button>
+    </div>
+  </div>
+
+  <!-- shown while the first download runs -->
+  <section class="card hidden" id="prepCard" aria-live="polite">
+    <h2>Preparing mutual fund data</h2>
+    <p class="muted" id="prepText" style="margin-top:6px">Downloading the AMFI scheme list…</p>
+    <div class="progress" style="margin:10px 0 6px"><i id="prepBar" style="width:2%"></i></div>
+    <p class="small muted">The first run downloads the scheme list from AMFI and up to 13 years of daily NAVs for every
+      equity, index and hybrid fund (about a thousand funds) - usually a few minutes. After that, only each day's NAVs are fetched.</p>
+  </section>
+
+  <div id="fundsBody" class="hidden">
+    <!-- 1. Large vs Mid vs Small -->
+    <section class="card" id="capsCard">
+      <div class="card-head">
+        <div>
+          <h2>Large cap vs mid cap vs small cap funds</h2>
+          <div class="hint" id="capsHint">How the typical fund in each category has done</div>
+        </div>
+        <div class="seg" id="capsTabs" role="tablist" aria-label="Comparison view">
+          <button class="active" data-tab="growth" role="tab" aria-selected="true">Growth of ₹10,000</button>
+          <button data-tab="years" role="tab" aria-selected="false">Year by year</button>
+          <button data-tab="periods" role="tab" aria-selected="false">By period</button>
+          <button data-tab="holding" role="tab" aria-selected="false">Holding period</button>
+          <button data-tab="falls" role="tab" aria-selected="false">Falls</button>
+          <button data-tab="sip" role="tab" aria-selected="false">SIP</button>
+        </div>
+      </div>
+      <div class="cap-tiles" id="capTiles"></div>
+      <div id="capsPanel" class="mt" role="tabpanel"></div>
+      <h3 class="mt">What the numbers say</h3>
+      <ol class="insights" id="capsInsights"></ol>
+      <div class="cap-guide" id="capsGuide"></div>
+      <p class="small muted mt" id="capsMethod"></p>
+      <p class="disclaimer" id="capsDisclaimer"></p>
+    </section>
+
+    <!-- 2. Understanding returns -->
+    <section class="card mt" id="explainCard">
+      <div class="card-head"><h2>How to read these returns</h2><span class="hint">Percentages, explained</span></div>
+      <div class="explain-grid" id="explainGrid"></div>
+    </section>
+
+    <!-- 3. Top 100 -->
+    <section class="card flush mt" id="topCard">
+      <div class="card-head" style="padding-bottom:4px">
+        <div>
+          <h2 id="topTitle">Top 100 funds</h2>
+          <div class="hint" id="topHint"></div>
+        </div>
+        <div class="seg" id="viewSeg" role="group" aria-label="Table view">
+          <button class="active" data-view="returns" aria-pressed="true">Returns</button>
+          <button data-view="years" aria-pressed="false">Year by year (10 yrs)</button>
+          <button data-view="risk" aria-pressed="false">Risk</button>
+        </div>
+      </div>
+      <div class="fund-filters">
+        <div class="chips" id="catChips" role="group" aria-label="Category"></div>
+        <div class="row">
+          <label class="field-inline">Category
+            <select class="input sm" id="catSelect" aria-label="Category"></select></label>
+          <label class="field-inline">Rank by
+            <select class="input sm" id="sortSelect" aria-label="Rank by">
+              <option value="cagr_3y">3-year return (a year)</option>
+              <option value="cagr_1y">1-year return</option>
+              <option value="cagr_5y">5-year return (a year)</option>
+              <option value="cagr_10y">10-year return (a year)</option>
+              <option value="ret_6m">6-month return</option>
+              <option value="ret_ytd">Return this year (YTD)</option>
+              <option value="sharpe">Sharpe ratio (risk-adjusted)</option>
+              <option value="sortino">Sortino ratio (downside-adjusted)</option>
+              <option value="alpha">Alpha vs benchmark</option>
+              <option value="max_dd">Smallest fall (10 yrs)</option>
+              <option value="volatility">Lowest volatility</option>
+            </select></label>
+          <label class="field-inline">Fund house
+            <select class="input sm" id="houseSelect" aria-label="Fund house"><option value="">All</option></select></label>
+          <input class="input sm" id="fundSearch" type="search" placeholder="Search funds" aria-label="Search funds" style="width:180px">
+        </div>
+      </div>
+      <div id="topTable"></div>
+      <div class="table-foot small muted" id="topFoot"></div>
+    </section>
+
+    <!-- 4. Risk vs return -->
+    <section class="card mt">
+      <div class="card-head">
+        <div><h2>Risk vs return</h2><div class="hint" id="scatterHint">3-year return a year vs. how much the NAV swings (volatility) · funds in the table above</div></div>
+        <div id="scatterLegend"></div>
+      </div>
+      <div class="chart-box" style="height:380px"><canvas id="scatter" aria-label="Scatter chart of fund risk versus return; the table above lists the same values"></canvas></div>
+    </section>
+  </div>
+  <div class="footer" id="fundsFooter">NAVs: AMFI (Association of Mutual Funds in India). History: mfapi.in. Returns are after fund expenses, before tax and exit loads.</div>
+</main>
+</body>
+</html>

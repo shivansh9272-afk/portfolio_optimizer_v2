@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · Wealthly</title>
+<meta name="description" content="Real-time portfolio dashboard with LSTM forecasts and Markowitz optimization.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/dashboard.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <div class="sub" id="asOf">Loading your portfolio…</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnCash">Deposit / withdraw</button>
+      <button class="btn primary" id="btnTrade">+ Record trade</button>
+    </div>
+  </div>
+
+  <section class="hero-row">
+    <div class="tile hero" id="heroTile">
+      <div class="label">Total portfolio value</div>
+      <div class="value" id="heroValue">—</div>
+      <div class="foot" id="heroFoot"></div>
+    </div>
+    <div class="kpis three" id="kpis"></div>
+  </section>
+
+  <section class="card mt" id="perfCard">
+    <div class="card-head">
+      <div>
+        <h2 id="perfTitle">Performance</h2>
+        <div class="hint" id="perfHint"></div>
+      </div>
+      <div class="row">
+        <div class="seg" id="perfMode" role="group" aria-label="Chart mode">
+          <button data-mode="value" class="active">Value</button>
+          <button data-mode="return">Return vs benchmark</button>
+        </div>
+        <div class="seg" id="perfRange" role="group" aria-label="Time range"></div>
+        <button class="btn sm ghost" id="perfTableBtn" aria-pressed="false">Table</button>
+      </div>
+    </div>
+    <div id="perfLegend" style="margin-bottom:8px"></div>
+    <div class="chart-box" style="height:300px"><canvas id="perfChart" aria-label="Portfolio performance chart" role="img"></canvas></div>
+    <div id="perfTable" class="hidden mt"></div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card">
+      <div class="card-head"><h2>Allocation by sector</h2><a class="link small" href="/portfolio.html">Details →</a></div>
+      <div id="alloc" class="bar-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Portfolio insights</h2><span class="hint" id="insightsHint"></span></div>
+      <div id="insights"></div>
+      <div id="warnings" class="mt"></div>
+    </div>
+  </section>
+
+  <section class="card flush mt">
+    <div class="card-head"><h2>Holdings</h2><a class="link small" href="/portfolio.html">All holdings →</a></div>
+    <div id="holdings"></div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card"><div class="card-head"><h2>Top performers</h2><span class="hint">Since purchase</span></div><div id="topPerf"></div></div>
+    <div class="card"><div class="card-head"><h2>Worst performers</h2><span class="hint">Since purchase</span></div><div id="worstPerf"></div></div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card">
+      <div class="card-head"><h2>LSTM model picks</h2><span class="hint" id="picksHint">Highest expected 1-month relative return</span></div>
+      <div id="picks"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Recent transactions</h2><a class="link small" href="/transactions.html">All →</a></div>
+      <div id="txList"></div>
+    </div>
+  </section>
+  <div class="footer">Wealthly · prices from Yahoo Finance (real-time where available) · forecasts are statistical estimates, not investment advice.</div>
+</main>
+</body>
+</html>

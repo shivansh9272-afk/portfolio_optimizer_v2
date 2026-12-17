@@ -1,0 +1,51 @@
+symbol,name,sector,industry
+ADANIENT.NS,Adani Enterprises Ltd.,Metals & Mining,Diversified
+ADANIPORTS.NS,Adani Ports and Special Economic Zone Ltd.,Services,Ports & Logistics
+APOLLOHOSP.NS,Apollo Hospitals Enterprise Ltd.,Healthcare,Hospitals
+ASIANPAINT.NS,Asian Paints Ltd.,Consumer Durables,Paints
+AXISBANK.NS,Axis Bank Ltd.,Financial Services,Private Sector Bank
+BAJAJ-AUTO.NS,Bajaj Auto Ltd.,Automobile and Auto Components,2/3 Wheelers
+BAJFINANCE.NS,Bajaj Finance Ltd.,Financial Services,Non Banking Financial Company
+BAJAJFINSV.NS,Bajaj Finserv Ltd.,Financial Services,Holding Company
+BEL.NS,Bharat Electronics Ltd.,Capital Goods,Aerospace & Defense
+BHARTIARTL.NS,Bharti Airtel Ltd.,Telecommunication,Telecom Services
+BSE.NS,BSE Ltd.,Financial Services,Exchange
+CIPLA.NS,Cipla Ltd.,Healthcare,Pharmaceuticals
+COALINDIA.NS,Coal India Ltd.,Oil Gas & Consumable Fuels,Coal
+DRREDDY.NS,Dr. Reddy's Laboratories Ltd.,Healthcare,Pharmaceuticals
+EICHERMOT.NS,Eicher Motors Ltd.,Automobile and Auto Components,2/3 Wheelers
+ETERNAL.NS,Eternal Ltd.,Consumer Services,E-Retail / E-Commerce
+GRASIM.NS,Grasim Industries Ltd.,Construction Materials,Cement & Diversified
+HCLTECH.NS,HCL Technologies Ltd.,Information Technology,IT Services
+HDFCBANK.NS,HDFC Bank Ltd.,Financial Services,Private Sector Bank
+HDFCLIFE.NS,HDFC Life Insurance Company Ltd.,Financial Services,Life Insurance
+HINDALCO.NS,Hindalco Industries Ltd.,Metals & Mining,Aluminium
+HINDUNILVR.NS,Hindustan Unilever Ltd.,Fast Moving Consumer Goods,Personal Products
+ICICIBANK.NS,ICICI Bank Ltd.,Financial Services,Private Sector Bank
+INDIGO.NS,InterGlobe Aviation Ltd.,Services,Airline
+INFY.NS,Infosys Ltd.,Information Technology,IT Services
+ITC.NS,ITC Ltd.,Fast Moving Consumer Goods,Diversified FMCG
+JIOFIN.NS,Jio Financial Services Ltd.,Financial Services,Non Banking Financial Company
+JSWSTEEL.NS,JSW Steel Ltd.,Metals & Mining,Iron & Steel
+KOTAKBANK.NS,Kotak Mahindra Bank Ltd.,Financial Services,Private Sector Bank
+LT.NS,Larsen & Toubro Ltd.,Construction,Civil Construction
+M&M.NS,Mahindra & Mahindra Ltd.,Automobile and Auto Components,Passenger Cars & Utility Vehicles
+MARUTI.NS,Maruti Suzuki India Ltd.,Automobile and Auto Components,Passenger Cars & Utility Vehicles
+MAXHEALTH.NS,Max Healthcare Institute Ltd.,Healthcare,Hospitals
+NESTLEIND.NS,Nestle India Ltd.,Fast Moving Consumer Goods,Packaged Foods
+NTPC.NS,NTPC Ltd.,Power,Power Generation
+ONGC.NS,Oil & Natural Gas Corporation Ltd.,Oil Gas & Consumable Fuels,Oil Exploration & Production
+POWERGRID.NS,Power Grid Corporation of India Ltd.,Power,Power Transmission
+RELIANCE.NS,Reliance Industries Ltd.,Oil Gas & Consumable Fuels,Refineries & Marketing
+SBILIFE.NS,SBI Life Insurance Company Ltd.,Financial Services,Life Insurance
+SBIN.NS,State Bank of India,Financial Services,Public Sector Bank
+SHRIRAMFIN.NS,Shriram Finance Ltd.,Financial Services,Non Banking Financial Company
+SUNPHARMA.NS,Sun Pharmaceutical Industries Ltd.,Healthcare,Pharmaceuticals
+TATACONSUM.NS,Tata Consumer Products Ltd.,Fast Moving Consumer Goods,Tea & Coffee
+TATASTEEL.NS,Tata Steel Ltd.,Metals & Mining,Iron & Steel
+TCS.NS,Tata Consultancy Services Ltd.,Information Technology,IT Services
+TECHM.NS,Tech Mahindra Ltd.,Information Technology,IT Services
+TITAN.NS,Titan Company Ltd.,Consumer Durables,Gems Jewellery & Watches
+TMPV.NS,Tata Motors Passenger Vehicles Ltd.,Automobile and Auto Components,Passenger Cars & Utility Vehicles
+TRENT.NS,Trent Ltd.,Consumer Services,Speciality Retail
+ULTRACEMCO.NS,UltraTech Cement Ltd.,Construction Materials,Cement & Cement Products

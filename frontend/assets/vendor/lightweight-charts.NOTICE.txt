@@ -1,0 +1,6 @@
+TradingView Lightweight Charts™
+Copyright (c) 2026 TradingView, Inc. https://www.tradingview.com/
+
+Used by the Charts page (frontend/charts.html) under the Apache License 2.0
+(see lightweight-charts.LICENSE.txt). The chart shows the TradingView
+attribution logo, which links to https://www.tradingview.com/.

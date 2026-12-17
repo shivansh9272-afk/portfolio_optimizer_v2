@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings · Wealthly</title>
+<meta name="description" content="Appearance, market assumptions, optimizer constraints, live data, model and data management.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/settings.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>Settings</h1><div class="sub">Changes apply immediately to forecasts, the optimizer and backtests.</div></div>
+    <div class="row"><span class="small muted" id="saveState"></span><button class="btn primary" id="btnSave">Save changes</button></div>
+  </div>
+
+  <section class="grid cols-2">
+    <div class="card">
+      <div class="card-head"><h2>Appearance</h2><span class="hint">Stored in this browser</span></div>
+      <div class="stack">
+        <div class="field"><label>Theme</label>
+          <div class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+        <label class="switch"><input type="checkbox" id="cbToggle"> Colorblind-safe gain/loss colors (blue / red instead of green / red)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Market assumptions</h2><span class="hint" id="rfNow"></span></div>
+      <div class="form-grid top">
+        <div class="field"><label for="risk_free_mode">Risk-free rate</label>
+          <select class="input" id="risk_free_mode" data-pref><option value="auto">Live T-bill yield (^IRX)</option><option value="manual">Manual</option></select></div>
+        <div class="field"><label for="risk_free_rate">Manual rate (%)</label><input class="input" id="risk_free_rate" data-pref data-pct type="number" step="0.05" min="0" max="25"></div>
+        <div class="field"><label for="equity_risk_premium">Equity risk premium (%)</label><input class="input" id="equity_risk_premium" data-pref data-pct type="number" step="0.25" min="0" max="15">
+          <span class="help">Expected market return above cash. 4-6% is the usual long-run range.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>India &amp; mutual funds</h2><span class="hint" id="mfNow"></span></div>
+      <div class="form-grid top">
+        <div class="field"><label for="india_risk_free_rate">India risk-free rate (%)</label><input class="input" id="india_risk_free_rate" data-pref data-pct type="number" step="0.05" min="0" max="20">
+          <span class="help">≈ 91-day / 1-year government bill yield. Used for NIFTY projections and fund Sharpe ratios.</span></div>
+        <div class="field"><label for="india_equity_risk_premium">India equity risk premium (%)</label><input class="input" id="india_equity_risk_premium" data-pref data-pct type="number" step="0.25" min="0" max="20"></div>
+        <div class="field"><label for="mf_plan">Fund plans</label>
+          <select class="input" id="mf_plan" data-pref><option value="direct">Direct plans</option><option value="regular">Regular plans</option></select>
+          <span class="help">Direct plans have no distributor commission (lower cost).</span></div>
+        <div class="field"><label for="mf_universe">Funds tracked</label>
+          <select class="input" id="mf_universe" data-pref title="Equity & index also includes international funds; hybrid adds retirement and children's funds"><option value="equity">Equity &amp; index</option><option value="equity_hybrid">Equity + hybrid</option><option value="all">All, incl. debt</option></select></div>
+      </div>
+      <div class="stack" style="margin-top:12px">
+        <label class="switch"><input type="checkbox" id="mf_auto_update" data-pref> Fetch each day's NAVs from AMFI automatically (after ~11 pm IST)</label>
+        <div class="row"><button class="btn sm" id="btnFunds">Update fund NAVs now</button><a class="link small" href="/funds.html">Open Funds →</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Optimizer &amp; backtests</h2></div>
+      <div class="form-grid top">
+        <div class="field"><label for="max_weight">Max weight per stock (%)</label><input class="input" id="max_weight" data-pref data-pct type="number" min="2" max="100" step="1"></div>
+        <div class="field"><label for="sector_cap">Max per sector (%)</label><input class="input" id="sector_cap" data-pref data-pct type="number" min="5" max="100" step="5"></div>
+        <div class="field"><label for="optimizer_top_n">"Top picks" universe size</label><input class="input" id="optimizer_top_n" data-pref type="number" min="3" max="60"></div>
+        <div class="field"><label for="transaction_cost_bps">Transaction cost (bps)</label><input class="input" id="transaction_cost_bps" data-pref type="number" min="0" max="200"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Live data</h2><span class="hint" id="liveNow"></span></div>
+      <div class="stack">
+        <label class="switch"><input type="checkbox" id="streaming_enabled" data-pref> Real-time streaming (Yahoo WebSocket) - restart the app to apply</label>
+        <div class="form-grid top">
+          <div class="field"><label for="poll_seconds_open">Refresh while open (s)</label><input class="input" id="poll_seconds_open" data-pref type="number" min="5" max="600"></div>
+          <div class="field"><label for="poll_seconds_closed">Refresh while closed (s)</label><input class="input" id="poll_seconds_closed" data-pref type="number" min="30" max="7200"></div>
+        </div>
+        <div id="liveStatus" class="small"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Portfolio accounting</h2></div>
+      <div class="stack">
+        <label class="switch"><input type="checkbox" id="auto_dividends" data-pref> Credit cash dividends automatically on ex-dates</label>
+        <div class="field" style="max-width:260px"><label for="benchmark">Benchmark</label>
+          <select class="input" id="benchmark" data-pref><option value="SPY">S&amp;P 500 (SPY)</option><option value="QQQ">NASDAQ-100 (QQQ)</option><option value="DIA">Dow Jones (DIA)</option><option value="IWM">Russell 2000 (IWM)</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Forecasting model</h2><a class="link small" href="/analytics.html#model">Model details →</a></div>
+      <div class="form-grid top">
+        <div class="field"><label for="model_profile">Training profile</label>
+          <select class="input" id="model_profile" data-pref><option value="quick">Quick</option><option value="standard">Standard</option><option value="full">Full</option></select></div>
+        <div class="field"><label for="auto_retrain_days">Retrain every (days, 0 = never)</label><input class="input" id="auto_retrain_days" data-pref type="number" min="0" max="365"></div>
+        <div class="field"><label for="projection_paths">Monte Carlo paths</label><input class="input" id="projection_paths" data-pref type="number" min="500" max="20000" step="500"></div>
+      </div>
+      <div class="stack" style="margin-top:12px">
+        <label class="switch"><input type="checkbox" id="auto_train" data-pref> Train automatically after the first data download</label>
+        <label class="switch"><input type="checkbox" id="auto_update_data" data-pref> Download new prices after each market close (then refresh forecasts)</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><h2>Market data</h2><span class="hint" id="covHint"></span></div>
+    <div id="coverage"></div>
+    <div class="row mt">
+      <button class="btn" id="btnUpdate">Update prices now</button>
+      <button class="btn" id="btnFull">Re-download full history</button>
+      <button class="btn" id="btnUniverse" title="Re-read the members of the S&amp;P 500, NASDAQ-100 and NIFTY 50">Refresh index members</button>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><h2>Your data</h2></div>
+    <div class="row">
+      <a class="btn" href="/api/export" download="wealthly-export.json">Export (JSON)</a>
+      <label class="btn" for="importFile">Import (JSON)…</label>
+      <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
+      <span class="spacer"></span>
+      <button class="btn" id="btnDemo">Reset demo portfolio</button>
+      <button class="btn danger" id="btnClear">Clear portfolio</button>
+      <button class="btn danger" id="btnResetPrefs">Reset settings</button>
+    </div>
+    <p class="small muted mt">Import replaces your transactions, watchlist and alerts with the file's contents after checking that its ledger is valid. Prices and trained models are not part of the export - they are rebuilt from market data.</p>
+  </section>
+</main>
+</body>
+</html>

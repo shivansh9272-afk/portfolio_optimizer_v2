@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock · Wealthly</title>
+<meta name="description" content="Live quote, chart, key statistics and LSTM Monte Carlo projection.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/stock.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div class="row" style="gap:14px;align-items:center">
+      <div class="logo" id="stLogo" style="width:48px;height:48px;border-radius:14px;font-size:13px">…</div>
+      <div>
+        <h1 id="stTitle">Loading…</h1>
+        <div class="row" id="stBadges" style="margin-top:6px;gap:6px"></div>
+      </div>
+    </div>
+    <div class="row">
+      <a class="btn" id="btnCandles" href="/charts.html">Candlestick chart</a>
+      <button class="btn" id="btnWatch">☆ Watch</button>
+      <button class="btn" id="btnAlert">🔔 Alert</button>
+      <button class="btn" id="btnSell">Sell</button>
+      <button class="btn primary" id="btnBuy">Buy</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="row" style="align-items:baseline;gap:14px">
+      <div class="hero"><div class="value" id="stPrice" style="font-size:40px;font-weight:800">—</div></div>
+      <div id="stChange" style="font-size:16px;font-weight:650"></div>
+      <div class="spacer"></div>
+      <div class="small muted" id="stState"></div>
+    </div>
+    <div class="small muted" id="stExt" style="margin-top:4px"></div>
+  </section>
+
+  <section class="grid cols-12-8 mt">
+    <div class="card" id="chartCard">
+      <div class="card-head">
+        <h2>Price</h2>
+        <div class="seg" id="rangeSeg" role="group" aria-label="Chart range"></div>
+      </div>
+      <div class="hint small muted" id="chartHint" style="margin:-4px 0 8px"></div>
+      <div class="chart-box" style="height:300px"><canvas id="priceChart" role="img" aria-label="Price chart"></canvas></div>
+      <div class="chart-box" style="height:70px;margin-top:6px"><canvas id="volChart" role="img" aria-label="Volume chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Key statistics</h2><span class="hint" id="statsHint"></span></div>
+      <div id="stats"></div>
+    </div>
+  </section>
+
+  <section class="card mt" id="projCard">
+    <div class="card-head">
+      <div>
+        <h2>Projection</h2>
+        <div class="hint">Monte Carlo simulation (5,000 paths) · LSTM alpha + CAPM drift · GARCH volatility · fat tails</div>
+      </div>
+      <div class="row">
+        <div class="seg" id="horizonSeg" role="group" aria-label="Projection horizon"></div>
+        <button class="btn sm ghost" id="projTableBtn">Table</button>
+      </div>
+    </div>
+    <div id="projLegend" style="margin-bottom:8px"></div>
+    <div class="chart-box" style="height:340px"><canvas id="projChart" role="img" aria-label="Price projection fan chart"></canvas></div>
+    <div id="projTable" class="hidden mt"></div>
+    <div class="kpis mt" id="projStats"></div>
+    <div class="grid cols-2 mt">
+      <div>
+        <h3 style="margin-bottom:10px">Expected 1-year return, decomposed</h3>
+        <div id="decomp"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px">Model & risk inputs</h3>
+        <div id="modelInfo"></div>
+      </div>
+    </div>
+    <details class="explain mt">
+      <summary>How is this projection built?</summary>
+      <ol>
+        <li><b>Drift.</b> The expected return is the CAPM prior <i>risk-free rate + beta × equity risk premium</i>, plus the LSTM's
+          view of this stock over the next month. The LSTM view is scaled by the model's measured out-of-sample skill
+          (information coefficient) using Grinold's formula <i>alpha = IC × residual volatility × z-score</i>, and it is
+          applied over its 21-trading-day horizon and then fades month by month at the rate the model's rankings have
+          historically persisted - one month of signal is never extrapolated at full strength to a year.</li>
+        <li><b>Volatility.</b> A GARCH(1,1) model fitted to this stock's daily returns: today's volatility decays towards
+          its long-run level, and each simulated path evolves its own volatility (calm and turbulent regimes).</li>
+        <li><b>Shocks.</b> Student-t (5 degrees of freedom) daily shocks - fatter tails than a normal distribution, closer to how real crashes and spikes behave.</li>
+        <li><b>Output.</b> 5,000 simulated price paths summarized as percentiles. The shaded bands contain the middle 50% and 90% of outcomes; there is still a 10% chance the price ends outside the outer band.</li>
+      </ol>
+      <p>This is a statistical estimate, not a prediction you should trade on alone.</p>
+    </details>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card">
+      <div class="card-head"><h2>About</h2></div>
+      <div id="about"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Your position</h2><a class="link small" href="/transactions.html" id="txLink">Transactions →</a></div>
+      <div id="position"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

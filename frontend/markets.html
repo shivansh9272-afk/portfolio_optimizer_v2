@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markets · Wealthly</title>
+<meta name="description" content="Real-time S&P 500 and NASDAQ-100 tracking: indices, heat map, sectors and movers.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/markets.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Markets</h1>
+      <div class="sub" id="marketSub">Live index levels, S&P 500 and NASDAQ-100 constituents</div>
+    </div>
+    <div class="seg" id="indexSeg" role="group" aria-label="Index">
+      <button data-index="sp500">S&amp;P 500</button>
+      <button data-index="ndx100">NASDAQ-100</button>
+    </div>
+  </div>
+
+  <section class="index-cards" id="indexCards"></section>
+
+  <section class="grid cols-12-8 mt">
+    <div class="card">
+      <div class="card-head">
+        <div><h2 id="hmTitle">Heat map</h2><div class="hint" id="hmHint">Tile size = market cap · color = today's change · click a tile for details</div></div>
+        <div class="hm-legend" id="hmLegend"></div>
+      </div>
+      <div class="heatmap" id="heatmap" role="img" aria-label="Market heat map; the constituents table below lists the same data"></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h2>Market breadth</h2><span class="hint" id="breadthHint"></span></div>
+        <div id="breadth"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Sectors today</h2><span class="hint">Cap-weighted change</span></div>
+        <div id="sectors" class="div-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid cols-3 mt">
+    <div class="card flush"><div class="card-head"><h2>Top gainers</h2></div><div id="gainers"></div></div>
+    <div class="card flush"><div class="card-head"><h2>Top losers</h2></div><div id="losers"></div></div>
+    <div class="card flush"><div class="card-head"><h2>Most active</h2><span class="hint">by $ volume</span></div><div id="active"></div></div>
+  </section>
+
+  <section class="card flush mt">
+    <div class="card-head" style="padding-bottom:6px">
+      <h2 id="consTitle">Constituents</h2>
+      <div class="row">
+        <input class="input" id="consFilter" placeholder="Filter by symbol or name" style="width:220px" aria-label="Filter constituents">
+        <select class="input" id="consSector" style="width:210px" aria-label="Sector"></select>
+      </div>
+    </div>
+    <div id="constituents"></div>
+  </section>
+  <div class="footer">Quotes stream in real time from Yahoo Finance while the market is open; tiles and tables update every few seconds.</div>
+</main>
+</body>
+</html>

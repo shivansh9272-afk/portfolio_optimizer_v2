@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fund · Wealthly</title>
+<meta name="description" content="Mutual fund performance: 10 years of yearly returns, returns by period, falls, rolling returns, risk and a SIP calculator.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/fund.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <a class="back-link" href="/funds.html">← All funds</a>
+      <h1 id="fundName" style="margin-top:4px">Loading…</h1>
+      <div class="sub" id="fundSub"></div>
+    </div>
+    <div style="text-align:right">
+      <div class="muted small">NAV</div>
+      <div style="font-size:26px;font-weight:800" class="num" id="navValue">—</div>
+      <div class="small" id="navFoot"></div>
+    </div>
+  </div>
+
+  <section class="fund-kpis" id="kpis"></section>
+
+  <section class="card mt">
+    <div class="card-head">
+      <div><h2>Growth of ₹10,000</h2><div class="hint" id="growthHint">Fund vs its benchmark and the average fund in its category</div></div>
+      <div class="seg" id="rangeSeg" role="group" aria-label="Period"></div>
+    </div>
+    <div id="growthLegend"></div>
+    <div class="chart-box" style="height:340px;margin-top:8px"><canvas id="growthChart" aria-label="Growth of ten thousand rupees: fund, benchmark and category average"></canvas></div>
+    <div class="chart-note" id="growthNote"></div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head">
+      <div><h2>Year by year</h2><div class="hint">Calendar-year returns, last 10 years and this year so far</div></div>
+      <div id="yearsLegend"></div>
+    </div>
+    <div class="chart-box" style="height:280px"><canvas id="yearsChart" aria-label="Calendar-year returns of the fund, its benchmark and the category median"></canvas></div>
+    <div id="yearsTable" class="mt"></div>
+  </section>
+
+  <section class="card flush mt">
+    <div class="card-head"><div><h2>Returns by period</h2><div class="hint">Periods under a year are absolute; one year and longer are also shown a year (annualised, CAGR)</div></div></div>
+    <div id="periodTable"></div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card">
+      <div class="card-head"><div><h2>Falls from the peak</h2><div class="hint">How far below its previous high the NAV was</div></div><div id="ddLegend"></div></div>
+      <div class="chart-box" style="height:230px"><canvas id="ddChart" aria-label="Drawdown chart"></canvas></div>
+      <div id="ddStats" class="mt"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Rolling 3-year returns</h2><div class="hint">Return a year of every 3-year holding period (one per month)</div></div><div id="rollLegend"></div></div>
+      <div class="chart-box" style="height:230px"><canvas id="rollChart" aria-label="Rolling three-year returns"></canvas></div>
+      <div id="rollStats" class="mt"></div>
+    </div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card flush">
+      <div class="card-head"><div><h2>If you had held it for…</h2><div class="hint">Every holding period that started at a month end</div></div></div>
+      <div id="holdingTable"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Risk</h2><div class="hint" id="riskHint">Last 3 years of daily NAVs</div></div></div>
+      <div id="riskKv"></div>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><div><h2>SIP calculator</h2><div class="hint">A fixed amount every month, on the first business day on or after the same date</div></div></div>
+    <form class="sip-form" id="sipForm">
+      <div class="field"><label for="sipAmount">Monthly amount (₹)</label><input class="input" id="sipAmount" type="number" min="100" max="10000000" step="100" value="10000"></div>
+      <div class="field"><label for="sipYears">For</label><select class="input" id="sipYears"></select></div>
+      <button class="btn primary" type="submit">Calculate</button>
+    </form>
+    <div class="fund-kpis mt" id="sipTiles"></div>
+    <div class="chart-box" style="height:240px;margin-top:12px"><canvas id="sipChart" aria-label="SIP: amount invested versus value over time"></canvas></div>
+    <div class="chart-note" id="sipNote"></div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><div><h2 id="peersTitle">Top funds in this category</h2><div class="hint" id="peersHint"></div></div></div>
+    <div id="peers"></div>
+  </section>
+  <p class="disclaimer" id="disclaimer"></p>
+  <div class="footer" id="fundFooter"></div>
+</main>
+</body>
+</html>

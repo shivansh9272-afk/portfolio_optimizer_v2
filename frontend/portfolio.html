@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio · Wealthly</title>
+<meta name="description" content="Holdings valued live, allocation, risk analytics and a Monte Carlo projection of your portfolio.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/portfolio.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Portfolio</h1>
+      <div class="sub">Positions are derived from your transaction ledger and valued at live prices.</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnCash">Deposit / withdraw</button>
+      <a class="btn" href="/analytics.html#optimizer">Optimize weights</a>
+      <button class="btn primary" id="btnTrade">+ Record trade</button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card flush mt">
+    <div class="card-head"><h2>Holdings</h2><span class="hint" id="holdHint"></span></div>
+    <div id="holdings"></div>
+  </section>
+
+  <section class="grid cols-2 mt">
+    <div class="card">
+      <div class="card-head"><h2>Allocation</h2>
+        <div class="seg" id="allocSeg" role="group" aria-label="Group by">
+          <button data-k="by_sector" class="active">Sector</button><button data-k="by_asset_class">Asset class</button><button data-k="by_holding">Holding</button>
+        </div>
+      </div>
+      <div id="alloc" class="bar-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Risk contributions</h2><span class="hint">Share of portfolio variance</span></div>
+      <div id="riskContrib" class="bar-list"></div>
+      <p class="tiny muted mt">A position's risk share can be much larger than its weight when it is volatile and correlated with the rest of the portfolio.</p>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><h2>Risk</h2><span class="hint">Realized: last 12 months of time-weighted daily returns · Ex-ante: today's holdings with a Ledoit-Wolf covariance</span></div>
+    <div class="grid cols-2">
+      <div><h3 style="margin-bottom:10px">Realized (trailing 1 year)</h3><div id="riskRealized"></div></div>
+      <div><h3 style="margin-bottom:10px">Ex-ante (current holdings)</h3><div id="riskExAnte"></div></div>
+    </div>
+  </section>
+
+  <section class="card mt" id="projCard">
+    <div class="card-head">
+      <div><h2>Portfolio projection</h2><div class="hint">Joint Monte Carlo of all holdings (correlated, fat-tailed) · cash earns the risk-free rate</div></div>
+      <div class="seg" id="projSeg" role="group" aria-label="Horizon">
+        <button data-d="63">3M</button><button data-d="126">6M</button><button data-d="252" class="active">1Y</button><button data-d="504">2Y</button>
+      </div>
+    </div>
+    <div id="projLegend" style="margin-bottom:8px"></div>
+    <div class="chart-box" style="height:320px"><canvas id="projChart" role="img" aria-label="Portfolio value projection"></canvas></div>
+    <div class="kpis mt" id="projStats"></div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head"><h2>Correlation of holdings</h2><span class="hint">1 year of daily returns · Ledoit-Wolf shrunk · blue = moves together, red = offsets</span></div>
+    <div class="table-wrap" id="corr"></div>
+  </section>
+</main>
+</body>
+</html>

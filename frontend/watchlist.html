@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watchlist · Wealthly</title>
+<meta name="description" content="Live watchlist with model forecasts and price alerts.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/watchlist.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Watchlist</h1>
+      <div class="sub">Live prices, 30-day trend, 52-week range and the LSTM's view for stocks you follow.</div>
+    </div>
+    <form class="row" id="addForm" autocomplete="off">
+      <div id="addSymWrap" style="width:200px"></div>
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+  </div>
+
+  <section class="card flush">
+    <div class="card-head"><h2>Symbols</h2><span class="hint" id="wlHint"></span></div>
+    <div id="wl"></div>
+  </section>
+
+  <section class="card mt">
+    <div class="card-head">
+      <div><h2>Price alerts</h2><div class="hint">Checked on every live price update while Wealthly is running.</div></div>
+      <button class="btn sm" id="btnNotify">Enable browser notifications</button>
+    </div>
+    <form class="form-grid" id="alertForm" autocomplete="off">
+      <div class="field"><label for="aSym">Symbol</label><div id="aSymWrap"></div></div>
+      <div class="field"><label for="aCond">Condition</label><select class="input" id="aCond"><option value="ABOVE">Rises above</option><option value="BELOW">Falls below</option></select></div>
+      <div class="field"><label for="aPrice" id="aPriceLabel">Price ($)</label><input class="input" id="aPrice" type="number" min="0" step="any" required></div>
+      <div class="field"><label for="aNote">Note</label><input class="input" id="aNote" maxlength="200" placeholder="Optional"></div>
+      <div class="field"><button class="btn primary" type="submit">Create alert</button></div>
+    </form>
+    <div class="error-text" id="aErr" style="margin-top:6px"></div>
+    <div id="alerts" class="mt"></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analytics · Wealthly</title>
+<meta name="description" content="LSTM model accuracy, Markowitz optimizer and walk-forward out-of-sample backtests.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/analytics.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Analytics</h1>
+      <div class="sub">The LSTM forecaster, the Markowitz optimizer and honest out-of-sample backtests</div>
+    </div>
+    <div class="row">
+      <a class="btn sm ghost" href="#model">Model</a>
+      <a class="btn sm ghost" href="#optimizer">Optimizer</a>
+      <a class="btn sm ghost" href="#backtest">Backtest</a>
+    </div>
+  </div>
+
+  <!-- ============================== MODEL ============================== -->
+  <section class="card" id="model">
+    <div class="card-head">
+      <div>
+        <h2>LSTM forecasting model <span class="pill" id="modelPill" style="margin-left:6px">…</span></h2>
+        <div class="hint" id="modelHint"></div>
+      </div>
+      <div class="row">
+        <label class="sr-only" for="profileSel">Training profile</label>
+        <select class="input" id="profileSel" style="width:auto">
+          <option value="quick">Quick (150 stocks, ~1-5 min)</option>
+          <option value="standard">Standard (all ~520 stocks, ~15-45 min)</option>
+          <option value="full">Full (5 folds, 3-model ensemble, 1-3 h)</option>
+        </select>
+        <button class="btn" id="btnRescore" title="Re-score the latest data with the saved model">Update forecasts</button>
+        <button class="btn primary" id="btnTrain">Train model</button>
+      </div>
+    </div>
+    <div id="torchWarn"></div>
+    <div id="trainBox"></div>
+    <div class="kpis" id="modelKpis"></div>
+    <div id="modelDetails">
+    <div class="grid cols-2 mt">
+      <div>
+        <h3 style="margin-bottom:4px">Out-of-sample IC by month</h3>
+        <div class="small muted" style="margin-bottom:8px">Rank correlation between each month's forecasts and the returns that followed. Above zero = the model ranked stocks better than chance.</div>
+        <div class="chart-box" style="height:220px"><canvas id="icChart" role="img" aria-label="Monthly information coefficient"></canvas></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:4px">LSTM vs simple baselines</h3>
+        <div class="small muted" style="margin-bottom:8px">Scored on exactly the same out-of-sample stock-days.</div>
+        <div id="baselines"></div>
+      </div>
+    </div>
+    <h3 class="mt" style="margin-bottom:8px">Walk-forward folds</h3>
+    <div id="folds"></div>
+    </div>
+    <details class="explain mt">
+      <summary>How the model is trained and validated</summary>
+      <ul>
+        <li><b>Data:</b> daily prices since 2010 for every current S&amp;P 500 and NASDAQ-100 member (~520 stocks, ~2 million stock-days), dividends included.</li>
+        <li><b>Inputs:</b> 13 scale-free features per day (volatility-scaled returns, market return, trading range, volume surprise, distance to 20/50/200-day averages, RSI, MACD, volatility regime, 12-1 momentum, drawdown, rolling beta) over a 30-60 day look-back window.</li>
+        <li><b>Target:</b> each stock's next-21-day return relative to the average stock, divided by its volatility - the model ranks stocks; market direction comes from the CAPM prior.</li>
+        <li><b>Network:</b> LSTM(64) → LSTM(32) → Dense(16) → 1, Huber loss, AdamW, early stopping on validation IC. One global model is trained on all stocks at once (PyTorch).</li>
+        <li><b>Walk-forward validation:</b> each test year is predicted by a model trained only on earlier data, with a 21-day embargo so training labels never overlap the test period. All numbers on this page use only those out-of-sample predictions.</li>
+        <li><b>Using the forecasts:</b> the measured IC scales how much the forecasts move expected returns (Grinold: alpha = IC × volatility × z-score). A model with no demonstrated skill gets no weight.</li>
+        <li><b>Limitation:</b> the universe is today's index members, so the history contains some survivorship bias (companies that left the index are missing). Relative-return targets reduce but don't remove it.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ============================ OPTIMIZER ============================ -->
+  <section class="card mt" id="optimizer">
+    <div class="card-head">
+      <div><h2>Portfolio optimizer</h2><div class="hint">Constrained Markowitz: Ledoit-Wolf covariance, CAPM + LSTM expected returns, position and sector caps</div></div>
+    </div>
+    <div class="form-grid" id="optControls">
+      <div class="field"><label for="optUniverse">Universe</label><select class="input" id="optUniverse"></select></div>
+      <div class="field hidden" id="optCustomWrap" style="grid-column:span 2"><label for="optCustom">Symbols (comma separated)</label><input class="input" id="optCustom" placeholder="AAPL, MSFT, NVDA, JPM, XOM, JNJ"></div>
+      <div class="field"><label for="optObjective">Objective</label>
+        <select class="input" id="optObjective"><option value="max_sharpe">Max Sharpe ratio</option><option value="min_volatility">Min volatility</option><option value="target_return">Target return</option></select></div>
+      <div class="field hidden" id="optTargetWrap"><label for="optTarget">Target return (%/yr)</label><input class="input" id="optTarget" type="number" step="0.5" value="12"></div>
+      <div class="field"><label for="optMaxW">Max weight per stock (%)</label><input class="input" id="optMaxW" type="number" min="2" max="100" step="1"></div>
+      <div class="field"><label for="optSector">Max per sector (%)</label><input class="input" id="optSector" type="number" min="5" max="100" step="5"></div>
+      <div class="field"><button class="btn primary" id="btnOptimize">Optimize</button></div>
+    </div>
+    <div id="optResult" class="mt"></div>
+  </section>
+
+  <!-- ============================= BACKTEST ============================ -->
+  <section class="card mt" id="backtest">
+    <div class="card-head">
+      <div><h2>Walk-forward backtest</h2><div class="hint">Monthly rebalancing using only information available at each date · transaction costs included</div></div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="btUniverse">Universe</label><select class="input" id="btUniverse"></select></div>
+      <div class="field hidden" id="btCustomWrap" style="grid-column:span 2"><label for="btCustom">Symbols</label><input class="input" id="btCustom" placeholder="AAPL, MSFT, NVDA, JPM, XOM, JNJ"></div>
+      <div class="field"><label for="btTopN">Stocks held</label><input class="input" id="btTopN" type="number" min="3" max="60"></div>
+      <div class="field"><label for="btMaxW">Max weight (%)</label><input class="input" id="btMaxW" type="number" min="2" max="100"></div>
+      <div class="field"><label for="btCost">Cost (bps per trade)</label><input class="input" id="btCost" type="number" min="0" max="200"></div>
+      <div class="field"><label for="btObjective">Objective</label><select class="input" id="btObjective"><option value="max_sharpe">Max Sharpe</option><option value="min_volatility">Min volatility</option></select></div>
+      <div class="field"><button class="btn primary" id="btnBacktest">Run backtest</button></div>
+    </div>
+    <div id="btResult" class="mt"></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Wealthly (portfolio_optimizer_v2) - requires Python 3.11 or newer
+# (developed and tested with Python 3.14).  Install:  pip install -r requirements.txt
+
+# numerics
+numpy>=2.1
+pandas>=2.2
+scipy>=1.13
+
+# LSTM forecaster (PyTorch has Python 3.14 wheels; TensorFlow does not)
+torch>=2.9
+
+# market data: daily history, batch quotes, real-time WebSocket stream, search
+yfinance>=1.7
+lxml>=5.0            # parses the S&P 500 / NASDAQ-100 member tables from Wikipedia
+
+# web backend
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+pydantic>=2.7
+tzdata>=2024.1       # IANA time zones (America/New_York) on Windows
+
+# tests (optional)
+pytest>=8
+httpx>=0.27

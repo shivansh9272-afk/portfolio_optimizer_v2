@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transactions · Wealthly</title>
+<meta name="description" content="Your transaction ledger: trades, deposits, withdrawals, dividends and fees.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script src="/assets/vendor/chart.umd.min.js" defer></script>
+<script type="module" src="/assets/js/pages/transactions.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Transactions</h1>
+      <div class="sub">The ledger is the single source of truth - holdings, cash and P&amp;L are all computed from it.</div>
+    </div>
+    <div class="row">
+      <a class="btn" href="/api/transactions/export.csv" download>Export CSV</a>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card mt">
+    <div class="card-head"><h2>Record a transaction</h2><span class="hint">Every entry is checked against your whole history - you can't sell shares you didn't own or spend cash you didn't have.</span></div>
+    <form id="txForm" class="form-grid" autocomplete="off">
+      <div class="field"><label for="fKind">Type</label>
+        <select class="input" id="fKind">
+          <option value="BUY">Buy</option><option value="SELL">Sell</option><option value="DEPOSIT">Deposit</option>
+          <option value="WITHDRAWAL">Withdrawal</option><option value="DIVIDEND">Dividend</option><option value="FEE">Fee</option>
+        </select></div>
+      <div class="field" id="fSymWrap"><label for="fSym">Symbol</label></div>
+      <div class="field"><label for="fDate">Date</label><input class="input" type="date" id="fDate" required></div>
+      <div class="field trade-only"><label for="fQty">Quantity</label><input class="input" type="number" id="fQty" min="0" step="any" placeholder="Shares"></div>
+      <div class="field trade-only"><label for="fPrice">Price ($)</label><input class="input" type="number" id="fPrice" min="0" step="any" placeholder="Auto"></div>
+      <div class="field trade-only"><label for="fFees">Fees ($)</label><input class="input" type="number" id="fFees" min="0" step="any" value="0"></div>
+      <div class="field cash-only hidden"><label for="fAmount">Amount ($)</label><input class="input" type="number" id="fAmount" min="0" step="any" placeholder="0.00"></div>
+      <div class="field"><label for="fNote">Note</label><input class="input" id="fNote" maxlength="300" placeholder="Optional"></div>
+      <div class="field"><button class="btn primary" type="submit" id="fSubmit">Save</button></div>
+    </form>
+    <div class="row" style="margin-top:8px"><span class="small muted" id="fInfo"></span><span class="error-text" id="fErr"></span></div>
+  </section>
+
+  <section class="card flush mt">
+    <div class="card-head">
+      <h2>History</h2>
+      <div class="row">
+        <select class="input" id="qKind" style="width:auto" aria-label="Filter by type">
+          <option value="">All types</option><option>BUY</option><option>SELL</option><option>DEPOSIT</option>
+          <option>WITHDRAWAL</option><option>DIVIDEND</option><option>FEE</option>
+        </select>
+        <input class="input" id="qSym" placeholder="Symbol" style="width:110px;text-transform:uppercase" aria-label="Filter by symbol">
+        <input class="input" type="date" id="qFrom" style="width:auto" aria-label="From date">
+        <input class="input" type="date" id="qTo" style="width:auto" aria-label="To date">
+        <label class="switch small"><input type="checkbox" id="qAuto" checked> Auto dividends</label>
+      </div>
+    </div>
+    <div id="table"></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charts · Wealthly</title>
+<meta name="description" content="Live candlestick charts with indicators, a bar-by-bar replay and the model's Monte Carlo projection.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script>try{var t=localStorage.getItem('wealthly-theme');if(t&&t!=='system')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('wealthly-cb')==='1')document.documentElement.setAttribute('data-palette','cb')}catch(e){}</script>
+<script type="module" src="/assets/js/pages/charts.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Charts</h1>
+      <div class="sub">Candlesticks for any stock, ETF or index · indicators · replay · the model's projection</div>
+    </div>
+    <div class="row" style="align-items:center">
+      <div id="symWrap" style="width:200px"></div>
+      <div class="row" id="quickSyms" style="gap:6px"></div>
+    </div>
+  </div>
+
+  <section class="card candle-card">
+    <div class="row" style="align-items:flex-end;gap:12px">
+      <div style="min-width:0">
+        <div class="row" style="gap:8px;align-items:center">
+          <h2 id="chTitle" style="font-size:20px">…</h2>
+          <span class="pill" id="chBadge" hidden></span>
+        </div>
+        <div class="small muted" id="chSub"></div>
+      </div>
+      <div class="spacer"></div>
+      <div style="text-align:right">
+        <div class="num" id="chPrice" style="font-size:28px;font-weight:800;line-height:1.1">—</div>
+        <div class="small" id="chChange"></div>
+      </div>
+    </div>
+
+    <div class="candle-toolbar">
+      <div class="seg" id="tfSeg" role="group" aria-label="Candle interval"></div>
+      <div class="seg" id="rangeSeg" role="group" aria-label="Range"></div>
+      <div class="spacer"></div>
+      <div class="ind-toggles" id="indToggles" role="group" aria-label="Indicators"></div>
+      <label class="toggle" title="Monte Carlo projection from the stock page (daily, weekly and monthly candles)">
+        <input type="checkbox" id="projChk"> Projection
+      </label>
+      <select class="input sm" id="projHorizon" aria-label="Projection horizon">
+        <option value="1M">1 month</option><option value="3M" selected>3 months</option>
+        <option value="6M">6 months</option><option value="1Y">1 year</option>
+      </select>
+      <button class="btn sm ghost" id="tableBtn" aria-pressed="false">Table</button>
+    </div>
+
+    <div class="ohlc" id="ohlc" aria-live="off"></div>
+    <div class="candle-legend" id="chLegend"></div>
+    <div class="candle-box" id="chartBox">
+      <div id="chart" role="img" aria-label="Candlestick chart"></div>
+      <div class="candle-msg hidden" id="chartMsg"></div>
+    </div>
+
+    <div class="replay-bar" id="replayBar">
+      <button class="btn sm" id="rpStart" title="Back to the first candle (Home)" aria-label="Back to the first candle">⏮</button>
+      <button class="btn sm" id="rpBack" title="One candle back (←)" aria-label="One candle back">◀</button>
+      <button class="btn sm primary" id="rpPlay" title="Play / pause (space)">▶ Replay</button>
+      <button class="btn sm" id="rpFwd" title="One candle forward (→)" aria-label="One candle forward">▶</button>
+      <select class="input sm" id="rpSpeed" aria-label="Replay speed" title="Candles per second">
+        <option value="2">2 / s</option><option value="5">5 / s</option><option value="10" selected>10 / s</option>
+        <option value="25">25 / s</option><option value="60">60 / s</option>
+      </select>
+      <input type="range" id="rpScrub" min="0" max="1" value="1" aria-label="Replay position">
+      <span class="small rp-info" id="rpInfo">Press Replay to watch the price form candle by candle.</span>
+      <button class="btn sm ghost hidden" id="rpExit" title="Back to the live chart (Esc)">Exit replay</button>
+    </div>
+
+    <div id="tableBox" class="hidden mt"></div>
+
+    <details class="explain mt">
+      <summary>How to read this chart</summary>
+      <ul>
+        <li><b>Candles.</b> Each candle covers one interval (5 minutes, a day, a week ...). The body runs from the
+          open to the close - <span class="up">rising</span> when the close is above the open,
+          <span class="down">falling</span> when below; the thin wick shows the highest and lowest price traded.
+          Prices are split-adjusted (not dividend-adjusted), like every trading chart.</li>
+        <li><b>Live.</b> The newest candle keeps forming from live quotes while the market trades. Intraday candles
+          cover the exchange's regular session and the axis shows the exchange's time: 09:30-16:00 New York time for
+          US symbols, 09:15-15:30 India time (IST) for NSE symbols such as <span class="mono">RELIANCE.NS</span> or the NIFTY 50
+          (<span class="mono">^NSEI</span>). Indian prices are in rupees.</li>
+        <li><b>Indicators.</b> Moving averages of the close (20/50/200 bars), Bollinger bands (20 bars, ±2 standard
+          deviations), RSI (14, Wilder; above 70 is often read as overbought, below 30 as oversold) and MACD (12/26/9).
+          Each value only uses candles up to that point, so the replay never peeks at the future.</li>
+        <li><b>Replay.</b> Rewinds the chart and adds the candles back one at a time at the speed you pick - drag the
+          slider to jump, use ← / → to step and space to pause. Live updates wait until you exit the replay.</li>
+        <li><b>Projection.</b> The same Monte Carlo simulation as the stock page (CAPM drift plus the LSTM's fading
+          view, GARCH volatility, fat tails), drawn after the last candle: the dashed line is the median path, the
+          shaded bands hold the middle 50% and 90% of the 5,000 simulated outcomes.</li>
+        <li><b>Data.</b> Yahoo Finance keeps 1-minute candles for about a week, 5-30 minute candles for 60 days and
+          hourly candles for two years; daily candles go back to 2010.</li>
+      </ul>
+      <p class="small muted">Charts by <a class="link" href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> (Apache 2.0).</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
